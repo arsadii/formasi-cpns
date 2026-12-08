@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Cari formasi CPNS 2026 berdasarkan lulusan, jurusan, instansi, lokasi, dan estimasi gaji." />
+    <meta name="theme-color" content="#0f6b63" />
+    <title>Formasi CPNS 2026 — Cari berdasarkan lulusan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#hasil">Lewati ke hasil</a>
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/" aria-label="Formasi CPNS 2026">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span><strong>formasi<span>.26</span></strong><small>CPNS 2026</small></span>
+        </a>
+        <div class="official-pill"><span class="live-dot"></span> Data resmi SSCASN BKN</div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> Temukan yang cocok untukmu</p>
+          <h1 id="page-title">Cari formasi dari <em>ijazahmu.</em></h1>
+          <p class="hero-lede">Ketik jurusan atau jenjang pendidikan. Kami bantu menerjemahkan jabatan menjadi pilihan yang bisa dibandingkan — mulai dari gaji tertinggi.</p>
+        </div>
+        <div class="hero-note"><span class="note-number">01</span><span>Jelajahi kebutuhan CPNS 2026 dari instansi pusat, dengan angka yang mengikuti data terbaru.</span></div>
+      </section>
+
+      <section class="search-shell" aria-label="Pencarian formasi">
+        <div class="search-main">
+          <label for="education-search">Saya lulusan…</label>
+          <div class="search-input-wrap">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="education-search" type="search" autocomplete="off" placeholder="Contoh: S-1 Informatika, Keperawatan, SMA…" />
+            <button id="clear-search" class="icon-button" type="button" aria-label="Hapus pencarian" hidden>×</button>
+          </div>
+          <div class="suggestions" aria-label="Contoh pencarian">
+            <button type="button" data-query="S-1 Informatika">S-1 Informatika</button>
+            <button type="button" data-query="S-1 Hukum">S-1 Hukum</button>
+            <button type="button" data-query="Keperawatan">Keperawatan</button>
+            <button type="button" data-query="SMA">SMA / sederajat</button>
+          </div>
+        </div>
+        <div class="filter-grid">
+          <div class="field">
+            <label for="agency-filter">Instansi</label>
+            <select id="agency-filter"><option value="">Semua instansi</option></select>
+          </div>
+          <div class="field">
+            <label for="type-filter">Jenis formasi</label>
+            <select id="type-filter"><option value="">Semua jenis</option></select>
+          </div>
+          <div class="field field-wide">
+            <label for="keyword-filter">Jabatan atau lokasi</label>
+            <input id="keyword-filter" type="search" placeholder="Mis. analis, Jakarta, kehutanan…" />
+          </div>
+          <div class="field sort-field">
+            <label for="sort-order">Urutkan</label>
+            <select id="sort-order">
+              <option value="salary-desc">Gaji tertinggi</option>
+              <option value="count-desc">Formasi terbanyak</option>
+              <option value="salary-asc">Gaji terendah</option>
+              <option value="agency">Nama instansi A–Z</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-footer">
+          <p><span class="status-dot"></span> <span id="data-status">Menghubungkan ke sumber resmi…</span></p>
+          <button id="reset-filters" class="text-button" type="button">Reset semua filter <span>↗</span></button>
+        </div>
+      </section>
+
+      <section id="hasil" class="results-section" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <p class="section-kicker">Hasil pencarian</p>
+            <h2 id="results-title">Pilih peluangmu.</h2>
+          </div>
+          <div class="result-summary" id="result-summary" aria-live="polite"><strong>—</strong><span>formasi ditemukan</span></div>
+        </div>
+        <div id="error-state" class="state-card error-state" hidden>
+          <div class="state-icon">!</div>
+          <div><h3>Data resmi belum bisa dimuat</h3><p id="error-message">Sumber SSCASN sedang tidak merespons. Coba lagi sebentar.</p><button id="retry-button" class="button-primary" type="button">Coba lagi</button></div>
+        </div>
+        <div id="loading-state" class="results-layout">
+          <div class="cards-column"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
+          <aside class="detail-panel skeleton-detail" aria-hidden="true"></aside>
+        </div>
+        <div id="empty-state" class="state-card" hidden>
+          <div class="state-icon">⌕</div>
+          <div><h3>Belum ada yang cocok</h3><p>Coba pakai kata yang lebih umum, seperti “informatika”, “hukum”, atau “SMA”.</p><button id="empty-reset" class="button-secondary" type="button">Hapus filter</button></div>
+        </div>
+        <div id="results-layout" class="results-layout" hidden>
+          <div class="cards-column">
+            <div class="results-meta"><span id="visible-count">Menampilkan —</span><span class="source-lock">● diperbarui dari SSCASN</span></div>
+            <div id="cards-list"></div>
+            <button id="load-more" class="load-more" type="button" hidden>Muat lebih banyak <span>↓</span></button>
+          </div>
+          <aside id="detail-panel" class="detail-panel" aria-label="Detail formasi"><div class="detail-placeholder"><span class="placeholder-icon">＋</span><h3>Pilih satu formasi</h3><p>Detail pendidikan, tugas, lokasi, gaji, dan syarat akan muncul di sini.</p></div></aside>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer"><div><span class="footer-mark">formasi.26</span><span>Alat bantu pencarian, bukan situs resmi pemerintah.</span></div><a href="https://sscasn.bkn.go.id/daftar-formasi/" target="_blank" rel="noreferrer">Buka SSCASN resmi ↗</a></footer>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
