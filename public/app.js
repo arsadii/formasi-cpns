@@ -99,6 +99,8 @@ function renderResults() {
   const totalRows = state.filtered.length;
   const totalNeeds = state.filtered.reduce((sum, item) => sum + (Number(item.jumlah) || 0), 0);
   els.summary.innerHTML = `<strong>${number(totalRows)}</strong><span>hasil · ${number(totalNeeds)} kebutuhan</span>`;
+  els.loading.hidden = true;
+  els.error.hidden = true;
   if (!totalRows) { els.layout.hidden = true; els.empty.hidden = false; return; }
   els.empty.hidden = true; els.layout.hidden = false;
   const visible = state.filtered.slice(0, state.visible);
@@ -124,7 +126,7 @@ async function loadData() {
     if (!response.ok || !payload.ok || !Array.isArray(payload.data)) throw new Error(payload.message || 'Sumber resmi belum dapat diakses.');
     state.all = payload.data; state.updatedAt = payload.updatedAt; populateFilters(); setLoading(false); els.status.textContent = `Terakhir diperbarui ${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(payload.updatedAt))} · sinkronisasi tiap 6 jam`; filterAndSort();
   } catch (error) {
-    setLoading(false); els.layout.hidden = true; els.error.hidden = false; els.errorMessage.textContent = `${error.message} Data tidak diganti dengan data contoh.`; els.status.textContent = 'Sumber resmi belum dapat diakses';
+    setLoading(false); els.layout.hidden = true; els.empty.hidden = true; els.error.hidden = false; els.errorMessage.textContent = `${error.message} Data tidak diganti dengan data contoh.`; els.status.textContent = 'Sumber resmi belum dapat diakses';
   }
 }
 
