@@ -35,11 +35,15 @@
 
       <section class="search-shell" aria-label="Pencarian formasi">
         <div class="search-main">
-          <label for="education-search">Saya lulusan…</label>
+          <label for="education-search">Saya lulusan… <span class="label-source">acuan pendidikan SSCASN BKN</span></label>
+          <div class="education-combobox" id="education-combobox">
           <div class="search-input-wrap">
             <span class="search-icon" aria-hidden="true">⌕</span>
-            <input id="education-search" type="search" autocomplete="off" placeholder="Contoh: S-1 Informatika, Keperawatan, SMA…" />
-            <button id="clear-search" class="icon-button" type="button" aria-label="Hapus pencarian" hidden>×</button>
+            <input id="education-search" type="search" autocomplete="off" role="combobox" aria-controls="education-options" aria-expanded="false" placeholder="Pilih atau ketik jurusan…" />
+            <button id="clear-search" class="icon-button clear-search" type="button" aria-label="Hapus pencarian" hidden>×</button>
+            <button id="education-toggle" class="combo-toggle" type="button" aria-label="Buka daftar pendidikan" aria-controls="education-options" aria-expanded="false">⌄</button>
+          </div>
+          <div id="education-options" class="combo-options" role="listbox" hidden></div>
           </div>
           <div class="suggestions" aria-label="Contoh pencarian">
             <button type="button" data-query="S-1 Informatika">S-1 Informatika</button>

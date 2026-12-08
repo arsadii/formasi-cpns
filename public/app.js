@@ -5,9 +5,10 @@ const els = {
   query: $('education-search'), clear: $('clear-search'), agency: $('agency-filter'), type: $('type-filter'), keyword: $('keyword-filter'), sort: $('sort-order'),
   reset: $('reset-filters'), emptyReset: $('empty-reset'), retry: $('retry-button'), status: $('data-status'), summary: $('result-summary'),
   loading: $('loading-state'), error: $('error-state'), errorMessage: $('error-message'), empty: $('empty-state'), layout: $('results-layout'), list: $('cards-list'), detail: $('detail-panel'),
-  visibleCount: $('visible-count'), loadMore: $('load-more')
+  visibleCount: $('visible-count'), loadMore: $('load-more'), educationOptions: $('education-options'), educationToggle: $('education-toggle'), educationCombobox: $('education-combobox')
 };
 const apiSource = 'https://sscasn.bkn.go.id/daftar-formasi/';
+let educationValues = [];
 
 function normalize(value) { return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 function escapeHtml(value) { return String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[char])); }
@@ -20,9 +21,24 @@ function educationList(item) { return String(item.nama_pendidikan || '').split(/
 function locationShort(value) { const text = String(value || 'Lokasi tidak dicantumkan'); return text.length > 120 ? `${text.slice(0, 117)}…` : text; }
 function uniqueSorted(values) { return [...new Set(values.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), 'id')); }
 
+function renderEducationOptions() {
+  const query = normalize(els.query.value);
+  const matches = educationValues.filter((value) => !query || normalize(value).includes(query)).slice(0, 80);
+  els.educationOptions.innerHTML = matches.length ? matches.map((value) => `<button class="combo-option" type="button" role="option" data-education="${escapeHtml(value)}">${escapeHtml(value)}</button>`).join('') : '<div class="combo-empty">Tidak ada pendidikan yang cocok.</div>';
+  els.educationOptions.querySelectorAll('[data-education]').forEach((option) => option.addEventListener('click', () => {
+    els.query.value = option.dataset.education;
+    els.clear.hidden = false;
+    closeEducationOptions();
+    filterAndSort();
+  }));
+}
+function openEducationOptions() { renderEducationOptions(); els.educationOptions.hidden = false; els.query.setAttribute('aria-expanded', 'true'); els.educationToggle.setAttribute('aria-expanded', 'true'); }
+function closeEducationOptions() { els.educationOptions.hidden = true; els.query.setAttribute('aria-expanded', 'false'); els.educationToggle.setAttribute('aria-expanded', 'false'); }
+
 function populateFilters() {
   const agencies = uniqueSorted(state.all.map((item) => item.instansi));
   const types = uniqueSorted(state.all.map((item) => item.jenis_formasi));
+  educationValues = uniqueSorted(state.all.flatMap(educationList));
   els.agency.innerHTML = '<option value="">Semua instansi</option>' + agencies.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
   els.type.innerHTML = '<option value="">Semua jenis</option>' + types.map((v) => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
 }
@@ -112,8 +128,12 @@ async function loadData() {
   }
 }
 
-[els.query, els.keyword, els.agency, els.type, els.sort].forEach((element) => element.addEventListener(element.tagName === 'INPUT' ? 'input' : 'change', () => { els.clear.hidden = !els.query.value; filterAndSort(); }));
+[els.query, els.keyword, els.agency, els.type, els.sort].forEach((element) => element.addEventListener(element.tagName === 'INPUT' ? 'input' : 'change', () => { els.clear.hidden = !els.query.value; if (element === els.query) openEducationOptions(); filterAndSort(); }));
 document.querySelectorAll('[data-query]').forEach((button) => button.addEventListener('click', () => { els.query.value = button.dataset.query; els.clear.hidden = false; filterAndSort(); els.query.focus(); }));
-els.clear.addEventListener('click', () => { els.query.value = ''; els.clear.hidden = true; filterAndSort(); els.query.focus(); });
+els.query.addEventListener('focus', openEducationOptions);
+els.query.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeEducationOptions(); if (event.key === 'ArrowDown') { openEducationOptions(); els.educationOptions.querySelector('[data-education]')?.focus(); } });
+els.educationToggle.addEventListener('click', () => els.educationOptions.hidden ? openEducationOptions() : closeEducationOptions());
+document.addEventListener('click', (event) => { if (!els.educationCombobox.contains(event.target)) closeEducationOptions(); });
+els.clear.addEventListener('click', () => { els.query.value = ''; els.clear.hidden = true; filterAndSort(); renderEducationOptions(); els.query.focus(); });
 els.reset.addEventListener('click', reset); els.emptyReset.addEventListener('click', reset); els.retry.addEventListener('click', loadData); els.loadMore.addEventListener('click', () => { state.visible += 20; renderResults(); });
 loadData();

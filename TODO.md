@@ -2,6 +2,7 @@
 
 ## Cari berdasarkan lulusan dan jurusan — selesai
 - [x] Pengguna dapat mengetik kata kunci lulusan, jurusan, jenjang, atau kualifikasi pendidikan.
+- [x] Pengguna dapat membuka dropdown pendidikan yang dapat dicari; opsinya dibangun dari nilai pendidikan resmi SSCASN BKN.
 - [x] Pencarian mencocokkan kata kunci ke kualifikasi pendidikan dan konteks formasi.
 - [x] Tersedia contoh pencarian untuk S-1 Informatika, S-1 Hukum, Keperawatan, dan SMA/sederajat.
 
