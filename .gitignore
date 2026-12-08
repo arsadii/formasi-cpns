@@ -1,3 +1,5 @@
 node_modules/
 data/formasi-cache.json
 *.log
+.react-router/
+build/
