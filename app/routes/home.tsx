@@ -278,24 +278,14 @@ function FormasiCard({
   );
 }
 
-function DetailPanel({ item }: { item: FormasiItem | null }) {
-  if (!item) {
-    return (
-      <div className="detail-placeholder">
-        <span className="placeholder-icon">＋</span>
-        <h3>Pilih satu formasi</h3>
-        <p>Detail pendidikan, tugas, lokasi, gaji, dan syarat akan muncul di sini.</p>
-      </div>
-    );
-  }
-
+function DetailPanel({ item }: { item: FormasiItem }) {
   const education = educationList(item);
   const requirements = Array.isArray(item.persyaratan) ? item.persyaratan.map((value) => value.nama).filter(Boolean) : [];
 
   return (
     <div className="detail-inner">
       <div className="detail-topline">{item.jenis_pengadaan || "CPNS"} · {item.jenis_formasi || "Formasi"}</div>
-      <h3 className="detail-title">{item.nama_jabatan}</h3>
+      <h3 id="detail-modal-title" className="detail-title">{item.nama_jabatan}</h3>
       <div className="detail-agency">{item.instansi}</div>
       <div className="detail-salary"><small>Estimasi penghasilan</small>{salaryText(item)}</div>
       <div className="detail-grid">
@@ -329,9 +319,8 @@ function DetailPanel({ item }: { item: FormasiItem | null }) {
 
 function LoadingState() {
   return (
-    <div id="loading-state" className="results-layout" aria-live="polite" aria-label="Memuat data formasi">
+    <div id="loading-state" className="results-layout loading-layout" aria-live="polite" aria-label="Memuat data formasi">
       <div className="cards-column"><div className="skeleton-card" /><div className="skeleton-card" /><div className="skeleton-card" /></div>
-      <aside className="detail-panel skeleton-detail" aria-hidden="true" />
     </div>
   );
 }
@@ -350,6 +339,7 @@ export default function Home() {
   const [errorMessage, setErrorMessage] = useState("");
   const [status, setStatus] = useState("Menghubungkan ke sumber resmi…");
   const [retryToken, setRetryToken] = useState(0);
+  const modalCloseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -411,6 +401,21 @@ export default function Home() {
   const visibleRows = filtered.slice(0, visible);
   const totalNeeds = filtered.reduce((sum, item) => sum + (Number(item.jumlah) || 0), 0);
   const selectedItem = filtered.find((item) => item.id === selectedId) || null;
+
+  useEffect(() => {
+    if (!selectedItem) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    modalCloseRef.current?.focus();
+    function closeOnEscape(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") setSelectedId(null);
+    }
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [selectedItem]);
 
   useEffect(() => {
     setVisible(20);
@@ -502,7 +507,20 @@ export default function Home() {
                 <div id="cards-list">{visibleRows.map((item) => <FormasiCard key={item.id} item={item} selected={item.id === selectedId} onSelect={() => setSelectedId(item.id)} />)}</div>
                 {visibleRows.length < filtered.length && <button id="load-more" className="load-more" type="button" onClick={() => setVisible((value) => value + 20)}>Muat lebih banyak <span>↓</span></button>}
               </div>
-              <aside id="detail-panel" className="detail-panel" aria-label="Detail formasi"><DetailPanel item={selectedItem} /></aside>
+            </div>
+          )}
+          {selectedItem && (
+            <div className="detail-modal-backdrop" role="presentation" onMouseDown={() => setSelectedId(null)}>
+              <section
+                className="detail-panel detail-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="detail-modal-title"
+                onMouseDown={(event) => event.stopPropagation()}
+              >
+                <button ref={modalCloseRef} className="detail-modal-close" type="button" aria-label="Tutup detail formasi" onClick={() => setSelectedId(null)}>×</button>
+                <DetailPanel item={selectedItem} />
+              </section>
             </div>
           )}
         </section>
