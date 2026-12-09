@@ -99,10 +99,11 @@ function safeFile(urlPath) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
-  if (url.pathname === '/api/health') {
+  const pathname = url.pathname.replace(/\/+$/, '') || '/';
+  if (pathname === '/api/health') {
     return sendJson(res, 200, { ok: true, source: API_URL }, req);
   }
-  if (url.pathname === '/api/formasi') {
+  if (pathname === '/api/formasi') {
     try {
       const data = await getFormasi();
       return sendJson(res, 200, { ok: true, updatedAt: new Date(cache.at).toISOString(), cacheTtlHours: 6, data }, req);
@@ -110,8 +111,11 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 502, { ok: false, message: error.message, source: API_URL }, req);
     }
   }
+  if (pathname.startsWith('/api/')) {
+    return sendJson(res, 404, { ok: false, message: 'Rute API tidak ditemukan.' }, req);
+  }
 
-  const file = safeFile(url.pathname);
+  const file = safeFile(pathname);
   if (!file) return send(res, 403, JSON.stringify({ error: 'Forbidden' }));
   fs.readFile(file, (error, buffer) => {
     if (error) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');

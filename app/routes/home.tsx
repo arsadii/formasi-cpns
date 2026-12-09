@@ -96,6 +96,19 @@ function isApiPayload(value: unknown): value is ApiPayload {
   return Boolean(value && typeof value === "object");
 }
 
+async function readApiPayload(response: Response): Promise<unknown> {
+  const body = await response.text();
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    throw new Error(`Server API mengembalikan ${response.status} ${response.statusText || "tanpa status"}, bukan JSON.`);
+  }
+  try {
+    return JSON.parse(body) as unknown;
+  } catch {
+    throw new Error("Server API mengembalikan JSON yang tidak valid.");
+  }
+}
+
 function formatUpdatedAt(value: string | undefined) {
   if (!value) return "Data resmi SSCASN tersedia";
   return `Terakhir diperbarui ${new Intl.DateTimeFormat("id-ID", {
@@ -350,7 +363,7 @@ export default function Home() {
           headers: { Accept: "application/json" },
           signal: controller.signal,
         });
-        const payload: unknown = await response.json();
+        const payload = await readApiPayload(response);
         if (!response.ok || !isApiPayload(payload) || payload.ok !== true || !Array.isArray(payload.data)) {
           throw new Error(isApiPayload(payload) && payload.message ? payload.message : "Sumber resmi belum dapat diakses.");
         }
